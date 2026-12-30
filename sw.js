@@ -1,6 +1,6 @@
 // Chaque version est téléchargée en entier avant de servir : jamais de mélange entre deux versions.
-const V = 5, CACHE = 'forge-v' + V;
-const CODE = ['exos.js', 'programme.js', 'pacte.js', 'app.js', 'aventure.js', 'seance.js', 'style.css', 'musique/travail.mp3', 'musique/impact.mp3'].map(f => f + '?v=' + V);
+const V = 6, CACHE = 'forge-v' + V;
+const CODE = ['exos.js', 'programme.js', 'pacte.js', 'course.js', 'app.js', 'aventure.js', 'seance.js', 'style.css', 'musique/travail.mp3', 'musique/impact.mp3'].map(f => f + '?v=' + V);
 const FILES = [...CODE, 'manifest.webmanifest', 'fonts/shoulders.woff2', 'fonts/onest.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
