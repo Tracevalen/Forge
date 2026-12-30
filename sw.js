@@ -1,6 +1,6 @@
 // Chaque version est téléchargée en entier avant de servir : jamais de mélange entre deux versions.
-const V = 4, CACHE = 'forge-v' + V;
-const CODE = ['exos.js', 'programme.js', 'pacte.js', 'app.js', 'aventure.js', 'seance.js', 'style.css'].map(f => f + '?v=' + V);
+const V = 5, CACHE = 'forge-v' + V;
+const CODE = ['exos.js', 'programme.js', 'pacte.js', 'app.js', 'aventure.js', 'seance.js', 'style.css', 'musique/travail.mp3', 'musique/impact.mp3'].map(f => f + '?v=' + V);
 const FILES = [...CODE, 'manifest.webmanifest', 'fonts/shoulders.woff2', 'fonts/onest.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
@@ -17,6 +17,11 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.apk')) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    return (await c.match(e.request.mode === 'navigate' ? './' : e.request)) || fetch(e.request);
+    const r = await c.match(e.request.mode === 'navigate' ? './' : e.request.url), m = /^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get('range') || '');
+    if (!r) return fetch(e.request);
+    if (!m) return r;
+    // un lecteur audio demande des morceaux de fichier
+    const b = await r.blob(), i = +m[1], j = m[2] ? Math.min(+m[2], b.size - 1) : b.size - 1;
+    return new Response(b.slice(i, j + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': j - i + 1, 'Content-Range': `bytes ${i}-${j}/${b.size}`, 'Accept-Ranges': 'bytes' } });
   })());
 });
